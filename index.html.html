@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neuron Express</title>
+<meta name="claude:search" content="A short playable revision game for NEET biology on neural control and coordination. The player picks a cartoon buddy character who talks, reacts to answers, keeps combo streaks and levels up, then rides a nerve impulse through eight quick stations: pumping ions, ordering an action potential, racing saltatory jumps, a breathing break, sorting neurotransmitters, finding brain parts, sorting sympathetic and parasympathetic effects, and a boss quiz. Glowing neuron artwork on a dark plum night with ambient music and sound effects, like an arcade adventure.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#170a24;--bg2:#24113a;--card:#2e1748;--ink:#f6efff;--dim:#c9b6e4;--na:#ff8a3d;--k:#a98bff;--spark:#3ef0d8;--good:#5be38a;--bad:#ff5a6e;--gold:#ffd25a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 20% -10%,#3a1460 0,transparent 60%),radial-gradient(900px 500px at 110% 110%,#4a1238 0,transparent 55%),var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px;border-radius:14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--spark);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px clamp(16px,3vw,32px);max-width:1240px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px}
+.logo h1{font-size:clamp(24px,4vw,34px)}
+.logo small{display:block;color:var(--dim);font-size:13px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:var(--card);padding:8px 14px;border-radius:999px;font-weight:800;display:flex;align-items:center;gap:6px;min-height:44px}
+.pill b{color:var(--gold)}
+.tog[aria-pressed=false]{opacity:.55}
+</style>
+<header>
+  <div class="logo">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="10" fill="#ff8a3d"/><g stroke="#3ef0d8" stroke-width="3" stroke-linecap="round"><path d="M22 4v6M22 34v6M4 22h6M34 22h6M9 9l4 4M31 31l4 4M35 9l-4 4M13 31l-4 4"/></g></svg>
+    <div><h1>Neuron Express</h1><small>NEET Neural Control · about 10 minutes</small></div>
+  </div>
+  <div class="hud">
+    <span class="pill">Lv <b id="lv">1</b></span>
+    <span class="pill">⚡ XP <b id="xp">0</b></span>
+    <span class="pill">Stations <b id="prog">0/8</b></span>
+    <button class="pill tog" id="mus" aria-pressed="true">♫ Music</button>
+  </div>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px) 40px}
+.box{background:linear-gradient(180deg,var(--bg2),#1b0c2c);border:1px solid #ffffff14;border-radius:28px;padding:clamp(16px,3vw,32px);box-shadow:0 30px 80px #0008;position:relative;overflow:hidden}
+.cap{background:#0007;border-left:4px solid var(--spark);padding:10px 14px;border-radius:10px;color:var(--dim);margin:12px 0;font-size:15px}
+.cap b{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{background:var(--spark);color:#170a24;font-weight:800;padding:10px 22px;font-family:Fredoka,sans-serif;font-size:18px;box-shadow:0 6px 0 #1a9c8c}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #1a9c8c}
+.ghost{background:var(--card);padding:10px 18px;font-weight:700}
+.opt{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-top:12px}
+.opt button{background:var(--card);text-align:left;padding:12px 16px;border:2px solid transparent;font-weight:700}
+.opt button:hover{border-color:#ffffff30}
+.ok{background:#1f5c3a!important;border-color:var(--good)!important}
+.no{background:#5c1f2b!important;border-color:var(--bad)!important}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#170a24;padding:12px 20px;border-radius:14px;font-weight:800;transition:transform .3s;z-index:9;max-width:92vw;text-align:center}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.bar{height:12px;background:#0006;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--spark),var(--gold));border-radius:9px;transition:width .4s}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:800;color:#170a24}
+.hand{position:absolute;font-size:46px;pointer-events:none;z-index:5;animation:tapA 1s ease-in-out infinite;filter:drop-shadow(0 4px 8px #000a)}
+@keyframes tapA{50%{transform:translate(6px,14px) scale(.9)}}
+.tgt{animation:glow 1.2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 6px #fff8,0 0 26px #fff}}
+/* buddy */
+.top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:4px}
+.tag{color:var(--spark);font-weight:800;font-size:14px}
+.top h2{font-size:clamp(22px,4vw,32px)}
+.buddy{display:flex;align-items:flex-end;gap:10px;margin:6px 0 12px}
+.buddy>button{background:none;padding:0;flex:none;min-height:0}
+.bub{position:relative;background:var(--gold);color:#170a24;font:600 clamp(17px,2.8vw,22px)/1.3 Fredoka,sans-serif;padding:12px 18px;border-radius:18px 18px 18px 4px;flex:1;margin-bottom:18px}
+.bub b{color:#170a24}
+.bub.hot{background:var(--good)}.bub.cold{background:#ff9aa6}
+.av{display:block;overflow:visible}
+.av.happy{animation:hop .5s}
+.av.sad{animation:sh .4s}
+.av.wow{animation:hop .4s}
+@keyframes hop{40%{transform:translateY(-16px) rotate(-4deg)}}
+.blink{animation:bl 4s infinite;transform-origin:60px 74px}
+@keyframes bl{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.aura{animation:spin 6s linear infinite;transform-origin:60px 80px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.combo{font:700 14px Fredoka;background:#ff5a6e;color:#fff;padding:2px 10px;border-radius:999px;margin-left:6px}
+</style>
+<main><div class="box" id="stage"><p class="cap">Loading the neuron…</p></div></main>
+<div class="toast" id="toast" role="status"></div>
+
+<style>
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;margin:18px 0}
+.pick button{background:var(--card);border:3px solid transparent;padding:14px;display:grid;justify-items:center;gap:6px;font-weight:800}
+.pick button[aria-pressed=true]{border-color:var(--gold);background:#3b1f5c}
+.pick small{color:var(--dim);font-weight:700}
+.nm{font:700 18px Nunito;padding:12px 16px;border-radius:14px;border:2px solid #ffffff30;background:#0005;color:var(--ink);width:min(100%,320px)}
+.map svg{width:100%;height:auto;display:block}
+.stn{cursor:pointer}
+.stn text{font:700 15px Fredoka,sans-serif;fill:var(--ink)}
+.stn.lock{opacity:.35;cursor:not-allowed}
+.pulse{animation:pu 1.4s infinite}
+@keyframes pu{50%{r:30}}
+.flow{stroke-dasharray:8 14;animation:fl 1s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-22}}
+#tok{transition:transform 1.4s ease-in-out}
+.zone{position:relative;height:150px;border-radius:18px;overflow:hidden}
+.ion{position:absolute;width:46px;height:46px;border-radius:50%;font:700 14px Fredoka,sans-serif;display:grid;place-items:center;transition:top .5s,left .5s,transform .2s;min-height:0;padding:0}
+.ion.na{background:var(--na);color:#2a0e00}
+.ion.k{background:var(--k);color:#14063a}
+.ion:hover{transform:scale(1.12)}
+.zl{position:absolute;left:12px;font-weight:800;color:var(--dim)}
+.mem{height:34px;background:repeating-linear-gradient(90deg,#f2c6ff 0 14px,#c58be0 14px 18px);display:flex;align-items:center;justify-content:center;font-weight:800;color:#2b0e3d}
+.tile{background:var(--card);padding:12px 14px;border-radius:14px;font-weight:700;text-align:left;border:2px solid #ffffff12}
+.track{position:relative;height:74px;margin:10px 0;border-radius:40px;background:#0005}
+.my{position:absolute;top:14px;height:46px;background:linear-gradient(#ffe3f6,#e7a9cf);border-radius:24px;opacity:.9}
+.node{position:absolute;top:26px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#ffffff22;border:2px dashed var(--spark)}
+.sp{position:absolute;top:19px;width:36px;height:36px;margin-left:-18px;border-radius:50%;background:radial-gradient(circle,#fff,var(--spark) 45%,transparent 70%);box-shadow:0 0 30px var(--spark);transition:left .25s ease-out}
+.sp.g{background:radial-gradient(circle,#fff,#ff5a6e 45%,transparent 70%);box-shadow:0 0 20px #ff5a6e;transition:none}
+.meter{position:relative;height:40px;background:#0006;border-radius:20px;overflow:hidden;margin:10px 0}
+.meter .z{position:absolute;top:0;bottom:0;background:#5be38a66;border-left:3px solid var(--good);border-right:3px solid var(--good)}
+.meter .n{position:absolute;top:0;bottom:0;width:8px;background:var(--gold);border-radius:4px}
+.breath{width:min(240px,58vw);aspect-ratio:1;margin:10px auto;border-radius:50%;background:radial-gradient(circle,#3ef0d855,#a98bff33 60%,transparent 70%);display:grid;place-items:center;font:700 22px Fredoka;transition:transform 4s ease-in-out}
+.dock{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.dock button{padding:18px;border:3px solid;font:700 20px Fredoka}
+.dock .e{background:#3b1a0c;border-color:var(--na)}
+.dock .i{background:#1d1545;border-color:var(--k)}
+.dock small{display:block;font:700 13px Nunito;color:var(--dim)}
+.mol{margin:16px auto 6px;width:max-content;max-width:100%;padding:16px 26px;border-radius:999px;background:radial-gradient(circle at 30% 30%,#fff7,transparent 50%),var(--gold);color:#2a1a00;font:700 clamp(22px,4vw,32px) Fredoka;animation:fall .5s}
+@keyframes fall{from{transform:translateY(-40px);opacity:0}}
+.brain svg{width:100%;max-width:560px;display:block;margin:auto}
+.rg{cursor:pointer;transition:fill .3s}
+.rg:hover{filter:brightness(1.3)}
+.lbl{font:700 12px Nunito;fill:#fff;pointer-events:none}
+.card{max-width:520px;margin:12px auto;background:var(--ink);color:#170a24;border-radius:22px;padding:22px;text-align:center;font:700 clamp(20px,3.6vw,28px) Fredoka;animation:fall .4s}
+.ans2{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:620px;margin:auto}
+.ans2 button{padding:16px;font:700 18px Fredoka}
+.s{background:#5c1f2b;border:2px solid var(--bad)}
+.p{background:#1f5c3a;border:2px solid var(--good)}
+.res{display:grid;gap:10px;margin:16px 0}
+.res div{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-weight:700}
+.big{font-size:clamp(36px,7vw,64px);color:var(--gold)}
+.facts{columns:2 260px;gap:20px;padding-left:18px}
+.facts li{margin-bottom:8px;break-inside:avoid}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s), stage=$('#stage');
+const S={xp:0,done:[],scores:{},char:null,name:'',at:-1};
+window.claude?.hot?.snapshot?.(()=>S);
+let musicOn=true, ac, pad, goal='', streak=0, revert;
+
+// ---------- buddy character ----------
+const CH={zap:{n:'Zappy',c:'#3ef0d8',d:'#139c8b',who:'A spark of pure impulse'},na:{n:'Nia',c:'#ff8a3d',d:'#c2551a',who:'A sodium ion with dendrite pigtails'},k:{n:'Kito',c:'#a98bff',d:'#6b4fd1',who:'A potassium ion in a myelin beanie'}};
+const lvl=()=>1+(S.xp>=80)+(S.xp>=200)+(S.xp>=320);
+function av(k,m='idle',lv=lvl(),sz=96){const C=CH[k]||CH.zap;
+ const hat={zap:`<path d="M64 6 L50 30 H61 L55 46 L74 20 H63 L70 6Z" fill="#ffd25a" stroke="#170a24" stroke-width="2.5" stroke-linejoin="round"/>`,
+  na:`<g stroke="${C.d}" stroke-width="6" stroke-linecap="round" fill="none"><path d="M36 50 L20 24 M26 34 L12 34 M84 50 L100 24 M94 34 L108 34"/></g><circle cx="20" cy="24" r="6" fill="#ffd25a"/><circle cx="100" cy="24" r="6" fill="#ffd25a"/>`,
+  k:`<path d="M24 60 Q60 4 96 60 Z" fill="#ffe3f6"/><path d="M34 46 H86 M28 55 H92" stroke="#e7a9cf" stroke-width="5"/><circle cx="60" cy="16" r="7" fill="#ffd25a"/>`}[k];
+ const face={idle:`<g class="blink"><circle cx="46" cy="74" r="10" fill="#fff"/><circle cx="74" cy="74" r="10" fill="#fff"/><circle cx="48" cy="75" r="5" fill="#170a24"/><circle cx="76" cy="75" r="5" fill="#170a24"/><circle cx="50" cy="72" r="1.8" fill="#fff"/><circle cx="78" cy="72" r="1.8" fill="#fff"/></g><path d="M50 94 Q60 102 70 94" stroke="#170a24" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+  happy:`<path d="M37 76 Q46 64 55 76 M65 76 Q74 64 83 76" stroke="#170a24" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M45 89 Q60 110 75 89Z" fill="#170a24"/><path d="M52 99 Q60 105 68 99" fill="#ff5a6e"/>`,
+  sad:`<circle cx="46" cy="77" r="8" fill="#fff"/><circle cx="74" cy="77" r="8" fill="#fff"/><circle cx="46" cy="79" r="4" fill="#170a24"/><circle cx="74" cy="79" r="4" fill="#170a24"/><path d="M35 66 L55 70 M85 66 L65 70" stroke="#170a24" stroke-width="3.5" stroke-linecap="round"/><path d="M50 100 Q60 91 70 100" stroke="#170a24" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M93 58 q5 9 0 14 q-5 -5 0 -14Z" fill="#9fe8ff"/>`,
+  wow:`<circle cx="45" cy="74" r="12" fill="#fff"/><circle cx="75" cy="74" r="12" fill="#fff"/><circle cx="45" cy="74" r="6" fill="#170a24"/><circle cx="75" cy="74" r="6" fill="#170a24"/><ellipse cx="60" cy="98" rx="7" ry="9" fill="#170a24"/>`}[m];
+ const arms=m==='happy'||m==='wow'?`<path d="M24 80 Q12 62 14 48 M96 80 Q108 62 106 48" stroke="${C.d}" stroke-width="9" stroke-linecap="round" fill="none"/>`:`<path d="M22 84 Q12 94 16 104 M98 84 Q108 94 104 104" stroke="${C.d}" stroke-width="9" stroke-linecap="round" fill="none"/>`;
+ return `<svg class="av ${m}" width="${sz}" height="${Math.round(sz*1.2)}" viewBox="0 0 120 144" aria-hidden="true">
+  ${lv>=3?`<circle class="aura" cx="60" cy="80" r="56" fill="none" stroke="#ffd25a" stroke-width="3" stroke-dasharray="6 10"/>`:''}
+  <ellipse cx="60" cy="138" rx="34" ry="5" fill="#0006"/>
+  <ellipse cx="44" cy="126" rx="12" ry="8" fill="${C.d}"/><ellipse cx="76" cy="126" rx="12" ry="8" fill="${C.d}"/>
+  ${arms}${hat}
+  <circle cx="60" cy="82" r="42" fill="${C.c}" stroke="${C.d}" stroke-width="4"/>
+  <ellipse cx="45" cy="64" rx="12" ry="7" fill="#fff5" transform="rotate(-25 45 64)"/>
+  <ellipse cx="36" cy="92" rx="6" ry="4" fill="#ff5a6e66"/><ellipse cx="84" cy="92" rx="6" ry="4" fill="#ff5a6e66"/>
+  ${face}
+  ${lv>=2?`<path d="M60 108 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1Z" fill="#ffd25a" stroke="#170a24" stroke-width="1.5"/>`:''}
+  ${lv>=4?`<path d="M42 40 L46 22 L54 34 L60 18 L66 34 L74 22 L78 40Z" fill="#ffd25a" stroke="#170a24" stroke-width="2.5" stroke-linejoin="round"/>`:''}
+ </svg>`}
+const TALK=['Tap me again and I\'ll tell you a secret… the brain weighs ~1.4 kg!','Fun fact: 12 pairs of cranial nerves in mammals, only 10 in fish & frogs.','The cerebellum is the reason you can balance on one leg.','Corpus callosum = the bridge between your two hemispheres.','I run at −70 mV when I\'m chilling.','Hypothalamus is your body\'s master clock ⏰'];
+function buddy(m,txt,ms=1700){const b=$('#bud'),u=$('#bub');if(!b)return;b.innerHTML=av(S.char,m);if(txt){u.innerHTML=txt;u.className='bub'+(m==='happy'?' hot':m==='sad'?' cold':'')}
+ clearTimeout(revert);revert=setTimeout(()=>{if(!$('#bud'))return;$('#bud').innerHTML=av(S.char,'idle');$('#bub').innerHTML=goal;$('#bub').className='bub'},ms)}
+const PRAISE=['Yesss! 🎉','Perfect!','You\'re on fire!','NEET topper vibes!','Correct!','Boom! ⚡'],OOPS=['Oops! Try again','Close!','Hmm, not that one','No worries, again!'];
+const pickR=a=>a[Math.floor(Math.random()*a.length)];
+function good(n=3){sfx.ok();streak++;xp(n);if(streak>=3){xp(2);buddy('happy',`${pickR(PRAISE)} <span class="combo">🔥 ${streak} combo +2</span>`)}else buddy('happy',pickR(PRAISE))}
+function oops(msg){sfx.bad();streak=0;buddy('sad',msg||pickR(OOPS),2400)}
+
+// ---------- sound ----------
+function ctx(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
+function tone(f,d=.15,t='sine',v=.12,to){const a=ctx();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=t;o.frequency.value=f;if(to)o.frequency.exponentialRampToValueAtTime(to,a.currentTime+d);g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d)}
+const sfx={ok:()=>{tone(660,.12,'triangle');setTimeout(()=>tone(990,.18,'triangle'),90)},bad:()=>tone(160,.3,'sawtooth',.08,90),zap:()=>tone(300,.2,'square',.06,1400),win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle'),i*120)),pop:()=>tone(880,.1,'sine',.1,1320)};
+function startPad(){const a=ctx();if(!a||pad)return;pad=a.createGain();pad.gain.value=0;pad.connect(a.destination);
+ [130.8,196,261.6,329.6].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain(),l=a.createOscillator(),lg=a.createGain();o.type='sine';o.frequency.value=f;o.detune.value=i*4;g.gain.value=.025;l.frequency.value=.05+i*.03;lg.gain.value=.018;l.connect(lg).connect(g.gain);o.connect(g).connect(pad);o.start();l.start()});
+ pad.gain.linearRampToValueAtTime(musicOn?1:0,a.currentTime+3)}
+$('#mus').onclick=e=>{musicOn=!musicOn;e.currentTarget.setAttribute('aria-pressed',musicOn);startPad();if(pad)pad.gain.linearRampToValueAtTime(musicOn?1:0,ac.currentTime+.5)};
+
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2400)}
+function xp(n){const before=lvl();S.xp+=n;hud();const L=lvl();if(L>before){sfx.win();const gift=['','','a gold star badge ⭐','a glowing aura ✨','a crown 👑'][L];toast(`LEVEL UP! ${CH[S.char].n} is now Lv ${L} and unlocked ${gift}`);setTimeout(()=>buddy('wow',`Level ${L}! Look at my new ${gift}!`,2600),300)}}
+function hud(){$('#xp').textContent=S.xp;$('#prog').textContent=S.done.length+'/8';$('#lv').textContent=lvl()}
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+function head(st,cap){goal=cap;return `<div class="top"><div><div class="tag">Station ${STN.indexOf(st)+1}/8 · ${st.topic}</div><h2>${st.name}</h2></div><button class="ghost" id="back">← Map</button></div>
+ <div class="buddy"><button id="bud" aria-label="Talk to ${CH[S.char].n}">${av(S.char,'wow')}</button><div class="bub" id="bub">${cap}</div></div>`}
+function bindBack(){$('#back').onclick=()=>{stop();hub()};$('#bud').onclick=()=>{sfx.pop();buddy('wow',pickR(TALK),3000)};clearTimeout(revert);revert=setTimeout(()=>{const b=$('#bud');if(b)b.innerHTML=av(S.char,'idle')},900)}
+function hint(sel,dy=0){setTimeout(()=>{const t=stage.querySelector(sel);if(!t)return;const h=document.createElement('div');h.className='hand';h.textContent='👆';const r=t.getBoundingClientRect(),s=stage.getBoundingClientRect();h.style.left=(r.left-s.left+r.width/2-20)+'px';h.style.top=(r.top-s.top+r.height/2+dy)+'px';stage.append(h);const off=()=>{h.remove();stage.removeEventListener('pointerdown',off,true)};stage.addEventListener('pointerdown',off,true);setTimeout(()=>h.remove(),7000)},400)}
+let loops=[];function stop(){loops.forEach(clearInterval);loops.forEach(cancelAnimationFrame);loops=[]}
+function finish(id,ok,tot,msg){stop();const pct=Math.round(ok/Math.max(tot,1)*100);S.scores[id]=Math.max(S.scores[id]||0,pct);if(!S.done.includes(id))S.done.push(id);xp(ok*5);sfx.win();
+ goal=`Station cleared! ${pct}% 🎉`;buddy('happy',goal,99999);
+ stage.insertAdjacentHTML('beforeend',`<div class="cap" style="margin-top:18px;border-color:var(--gold)">💡 ${msg}</div><div class="row"><button class="btn" id="nx">${S.done.length===8?'See my rank ★':'Next station →'}</button></div>`);
+ $('#nx').onclick=()=>{const n=STN.find(s=>!S.done.includes(s.id));n?hub():final()};$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function mcq(el,q,opts,ans,expl,cb){el.innerHTML=`<h3 style="font-size:21px;margin-top:8px">${q}</h3><div class="opt">${opts.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</div><p class="cap" hidden></p>`;
+ el.querySelectorAll('.opt button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,r=i===ans;el.querySelectorAll('.opt button').forEach(x=>x.disabled=true);b.classList.add(r?'ok':'no');if(!r)el.querySelector(`[data-i="${ans}"]`).classList.add('ok');r?good(5):oops('The green one was right!');const c=el.querySelector('p.cap');c.hidden=false;c.innerHTML=expl;setTimeout(()=>cb(r),r?1300:2600)})}
+
+// ---------- stations ----------
+const STN=[
+ {id:'pump',name:'Pump Station',topic:'Resting potential',run:pump},
+ {id:'fire',name:'Firing Line',topic:'Action potential',run:fire},
+ {id:'jump',name:'Myelin Highway',topic:'Saltatory conduction',run:jump},
+ {id:'lounge',name:'Chill Lounge',topic:'20-second recharge',run:lounge},
+ {id:'syn',name:'Synapse Dock',topic:'Neurotransmitters',run:syn},
+ {id:'brain',name:'Brain City',topic:'Brain parts',run:brain},
+ {id:'ans',name:'Fight or Rest',topic:'Autonomic system',run:ans},
+ {id:'boss',name:'Boss Gate',topic:'NEET MCQs',run:boss}];
+function go(id){stop();streak=0;const st=STN.find(s=>s.id===id);S.at=STN.indexOf(st);startPad();st.run(st);stage.scrollIntoView({behavior:'smooth',block:'start'})}
+
+// ---------- choose buddy ----------
+function choose(){let sel=S.char||'zap';
+ stage.innerHTML=`<div style="text-align:center"><div class="tag">Before you fire…</div><h2 style="font-size:clamp(30px,5vw,46px)">Pick your buddy</h2><p style="color:var(--dim);margin:6px 0 0">They'll guide you, cheer you and level up with you.</p></div>
+ <div class="pick">${Object.entries(CH).map(([k,c])=>`<button data-k="${k}" aria-pressed="${k===sel}">${av(k,k===sel?'happy':'idle',1,110)}<span class="f" style="font-size:22px">${c.n}</span><small>${c.who}</small></button>`).join('')}</div>
+ <div class="row" style="justify-content:center"><input class="nm" id="nm" placeholder="Your name" maxlength="16" value=""><button class="btn" id="st">Let's go ▶</button></div>`;
+ $('#nm').value=S.name;
+ stage.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>{sel=b.dataset.k;sfx.pop();stage.querySelectorAll('.pick button').forEach(x=>{const on=x.dataset.k===sel;x.setAttribute('aria-pressed',on);x.firstElementChild.outerHTML=av(x.dataset.k,on?'happy':'idle',1,110)})});
+ $('#nm').oninput=e=>S.name=e.target.value.trim();
+ $('#st').onclick=()=>{S.char=sel;S.name=$('#nm').value.trim();startPad();sfx.win();hud();hub()}}
+
+// ---------- map ----------
+function hub(){
+ const pts=STN.map((s,i)=>{const x=180+i*105;return{x,y:130+Math.sin(i*1.1)*48,s}});
+ const path='M110,130 '+pts.map(p=>`L${p.x},${p.y}`).join(' ')+' L960,130';
+ const next=STN.find(s=>!S.done.includes(s.id)),ni=next?STN.indexOf(next):8;
+ const from=S.at>=0?pts[S.at]:{x:80,y:130},to=next?pts[ni]:{x:960,y:130};
+ const nm=S.name||'friend',B=CH[S.char].n;
+ stage.innerHTML=`<div class="map"><svg viewBox="0 0 1000 280" role="img" aria-label="Neuron map with eight stations">
+  <defs><radialGradient id="soma"><stop offset="0" stop-color="#ffb37a"/><stop offset="1" stop-color="#ff5a6e"/></radialGradient><filter id="gl"><feGaussianBlur stdDeviation="4"/></filter></defs>
+  <g stroke="#ff8a6e" stroke-width="5" stroke-linecap="round" fill="none" opacity=".8"><path d="M70,120 L20,60 M45,90 L10,95 M70,140 L15,210 M40,175 L5,165 M85,95 L80,20 M80,50 L50,25 M90,170 L95,250"/></g>
+  <circle cx="80" cy="130" r="44" fill="url(#soma)"/><circle cx="80" cy="130" r="16" fill="#7a1840"/>
+  <path d="${path}" stroke="#e7a9cf" stroke-width="22" fill="none" stroke-linejoin="round" opacity=".55"/>
+  <path d="${path}" stroke="#3ef0d8" stroke-width="4" fill="none" class="flow" filter="url(#gl)"/>
+  <path d="${path}" stroke="#3ef0d8" stroke-width="3" fill="none" class="flow"/>
+  <g stroke="#ff8a6e" stroke-width="5" stroke-linecap="round"><path d="M960,130 L990,80 M960,130 L995,130 M960,130 L990,180"/></g>
+  <g fill="#ffd25a"><circle cx="990" cy="80" r="8"/><circle cx="995" cy="130" r="8"/><circle cx="990" cy="180" r="8"/></g>
+  ${pts.map((p,i)=>{const d=S.done.includes(p.s.id),lock=!d&&p.s!==next;return `<g class="stn${lock?' lock':''}" data-id="${p.s.id}" tabindex="${lock?-1:0}" role="button" aria-label="${p.s.name}${d?' (cleared)':''}">
+   ${p.s===next?`<circle cx="${p.x}" cy="${p.y}" r="24" fill="none" stroke="#ffd25a" stroke-width="3" class="pulse"/>`:''}
+   <circle cx="${p.x}" cy="${p.y}" r="22" fill="${d?'#5be38a':p.s===next?'#ffd25a':'#2e1748'}" stroke="#fff" stroke-width="3"/>
+   <text x="${p.x}" y="${p.y+5}" text-anchor="middle" style="fill:#170a24">${d?'✓':i+1}</text>
+   <text x="${p.x}" y="${p.y+52}" text-anchor="middle">${p.s.name}</text></g>`}).join('')}
+  <g id="tok" style="transform:translate(${from.x}px,${from.y}px)"><svg x="-32" y="-104" width="64" height="77" viewBox="0 0 120 144" overflow="visible">${av(S.char,'happy').replace(/^<svg[^>]*>/,'').replace(/<\/svg>\s*$/,'')}</svg></g>
+ </svg></div>
+ <div class="buddy"><button id="bud" aria-label="Talk to ${B}">${av(S.char,'idle')}</button><div class="bub" id="bub"></div></div>
+ <div class="row" style="justify-content:flex-end"><button class="btn" id="go">${next?(S.done.length?`Go to ${next.name} ▶`:'Fire the impulse ▶'):'See my rank ★'}</button></div>`;
+ goal=!S.done.length?`Hi ${nm}! I'm ${B}. We are the nerve impulse ⚡ 8 quick stations → your Neuro Rank!`:next?`${S.done.length}/8 done, ${nm}! Next stop: <b>${next.name}</b>`:`We reached the axon terminal, ${nm}! 🏁`;
+ $('#bub').innerHTML=goal;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{const t=$('#tok');if(t)t.style.transform=`translate(${to.x}px,${to.y}px)`}));
+ stage.querySelectorAll('.stn:not(.lock)').forEach(g=>{g.onclick=()=>go(g.dataset.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(g.dataset.id)}}});
+ $('#go').onclick=()=>next?go(next.id):final();
+ $('#bud').onclick=()=>{sfx.pop();buddy('wow',pickR(TALK),3000)};
+ hint('#go');
+}
+
+// 1. Pump (2 cycles)
+function pump(st){let cyc=0,na=0,k=0,ok=0,bad=0;
+ stage.innerHTML=head(st,'I\'m the pump now! Tap glowing <span class="chip" style="background:var(--na)">Na⁺</span> ×3 → OUT ⬆ and glowing <span class="chip" style="background:var(--k)">K⁺</span> ×2 → IN ⬇')+
+ `<div class="row" style="justify-content:space-between"><b class="f" style="font-size:19px">Round <span id="cy">1</span>/2 · Na⁺ <span id="nc">0</span>/3 · K⁺ <span id="kc">0</span>/2</b><span class="pill">ATP used <b id="atp">0</b></span></div>
+ <div class="zone" id="out" style="background:linear-gradient(#45203a,#2d1530)"><span class="zl" style="top:8px">OUTSIDE (+)</span></div>
+ <div class="mem">🔋 PUMP</div>
+ <div class="zone" id="in" style="background:linear-gradient(#1d1545,#140d33)"><span class="zl" style="bottom:8px">INSIDE (−)</span></div><div id="q"></div>`;
+ bindBack();
+ function fill(){['out','in'].forEach(z=>$('#'+z).querySelectorAll('.ion').forEach(e=>e.remove()));
+  const add=(z,t,n)=>{for(let i=0;i<n;i++){const b=document.createElement('button');b.className='ion '+t+((t==='na'&&z==='in')||(t==='k'&&z==='out')?' tgt':'');b.textContent=t==='na'?'Na⁺':'K⁺';b.style.left=(4+Math.random()*86)+'%';b.style.top=(28+Math.random()*70)+'px';b.onclick=()=>tap(b,t,z);$('#'+z).append(b)}};
+  add('out','na',6);add('out','k',3);add('in','k',6);add('in','na',4)}
+ function tap(b,t,z){if(t==='na'&&z==='in'&&na<3){na++;ok++;b.style.top='-60px';sfx.zap();setTimeout(()=>b.remove(),500)}
+  else if(t==='k'&&z==='out'&&k<2){k++;ok++;b.style.top='200px';sfx.zap();setTimeout(()=>b.remove(),500)}
+  else{bad++;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);oops(t==='na'?(z==='out'?'Na⁺ is already outside! Pick a glowing one.':'Enough Na⁺ this round!'):(z==='in'?'K⁺ stays inside! Pick a glowing one.':'Only 2 K⁺ per round!'));return}
+  $('#nc').textContent=na;$('#kc').textContent=k;
+  if(na===3&&k===2){cyc++;$('#atp').textContent=cyc;good(5);buddy('happy','⚡ 1 ATP spent! 3 out, 2 in');
+   if(cyc<2){na=k=0;setTimeout(()=>{$('#cy').textContent=cyc+1;$('#nc').textContent=0;$('#kc').textContent=0;fill()},700)}
+   else setTimeout(()=>{goal='Quick question!';buddy('wow',goal,1);mcq($('#q'),'3 positive ions out, only 2 in. So the resting potential is about…',['+70 mV','−70 mV','0 mV','−40 mV'],1,'Inside stays <b>negative</b>: resting potential ≈ <b>−70 mV</b>.',r=>{r?ok++:bad++;finish(st.id,ok,ok+bad,'<b>"3 Salty Out, 2 Potassium In, Pay 1 ATP."</b>')})},900)}}
+ fill();hint('#in .ion.na')}
+
+// 2. Fire
+function fire(st){const steps=['⚡ Stimulus hits point A','Na⁺ gates open → Na⁺ rushes IN','Inside turns + (action potential!)','Current flows to point B','K⁺ gates open → K⁺ goes OUT','Back to −70 mV (repolarised)'];
+ const V=[-70,-55,35,30,-20,-70];let i=0,bad=0;
+ stage.innerHTML=head(st,'Tap the 6 steps in order 1 → 6. Make the graph spike!')+
+ `<svg id="g" viewBox="0 0 600 160" style="width:100%;background:#0005;border-radius:16px"><line x1="0" y1="${y(-70)}" x2="600" y2="${y(-70)}" stroke="#a98bff" stroke-dasharray="6 6"/><text x="8" y="${y(-70)-6}" fill="#a98bff" font-size="13">−70 mV</text><line x1="0" y1="${y(0)}" x2="600" y2="${y(0)}" stroke="#ffffff22"/><text x="8" y="${y(0)-6}" fill="#c9b6e4" font-size="13">0 mV</text><polyline id="pl" fill="none" stroke="#3ef0d8" stroke-width="4" stroke-linejoin="round" points="20,${y(-70)}"/></svg>
+ <div class="opt" id="tiles">${shuffle(steps.map((s,j)=>[s,j])).map(([s,j])=>`<button class="tile" data-j="${j}">${s}</button>`).join('')}</div><div id="q"></div>`;
+ bindBack();hint('[data-j="0"]');
+ function y(v){return 132-(v+80)*1.0}
+ const pts=['20,'+y(-70)];
+ stage.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{if(+b.dataset.j===i){sfx.zap();good(2);b.classList.add('ok');b.disabled=true;b.textContent=(i+1)+'. '+b.textContent;pts.push((110+i*90)+','+y(V[i]));$('#pl').setAttribute('points',pts.join(' '));i++;
+  if(i===steps.length){$('#tiles').remove();setTimeout(()=>{goal='Boss trap! Read carefully 👀';buddy('wow',goal,1);mcq($('#q'),'Which statement is FALSE?',['Stimulus causes rapid EFFLUX of Na⁺','The rise in Na⁺ permeability is short-lived','After depolarisation K⁺ diffuses out','Na⁺–K⁺ ATPase maintains the gradient'],0,'Na⁺ rushes <b>IN</b> (influx), not out.',r=>finish(st.id,steps.length+(r?1:0),steps.length+1+bad+(r?0:1),'<b>Na⁺ in → flip → spread → K⁺ out → reset.</b>'))},500)}}
+ else{bad++;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);oops('What comes before this?')}})}
+
+// 3. Jump (race)
+function jump(st){const N=5;let at=0,miss=0,pos=0,dir=1,zs,gx=0,t0,won=null;
+ stage.innerHTML=head(st,'🏁 Race the red spark! Tap <b>JUMP</b> when the yellow line is in the <b>GREEN</b> box.')+
+ `<div class="tag">YOU · myelinated</div><div class="track">${Array.from({length:N-1},(_,j)=>`<div class="my" style="left:${4+j*92/(N-1)+1.5}%;width:${92/(N-1)-3}%"></div>`).join('')}${Array.from({length:N},(_,j)=>`<div class="node" style="left:${4+j*92/(N-1)}%"></div>`).join('')}<div class="sp" id="me" style="left:4%"></div></div>
+ <div class="tag" style="color:var(--bad)">RIVAL · unmyelinated</div><div class="track"><div class="sp g" id="gh" style="left:4%"></div></div>
+ <div class="meter" id="m"><div class="z" id="z"></div><div class="n" id="n"></div></div>
+ <button class="btn" id="jb" style="width:100%;font-size:24px">⚡ JUMP</button><div id="q"></div>`;
+ bindBack();hint('#jb');
+ const F=['Jumped to a node of Ranvier!','Myelin = no leak between nodes!','Saltare = "to jump" in Latin!','Less ion exchange = less ATP!'];
+ function zone(){const w=24-at*2,l=10+Math.random()*(80-w);zs=[l,l+w];$('#z').style.left=l+'%';$('#z').style.width=w+'%'}
+ zone();t0=performance.now();
+ function loop(ts){pos+=dir*(1.3+at*.2);if(pos>100||pos<0){dir*=-1;pos=Math.max(0,Math.min(100,pos))}$('#n').style.left=pos+'%';
+  gx=Math.min(96,4+(ts-t0)/11000*92);$('#gh').style.left=gx+'%';if(gx>=96&&won===null)won=false;loops.push(requestAnimationFrame(loop))}
+ loops.push(requestAnimationFrame(loop));
+ function hit(){if(at>=N-1)return;if(pos>=zs[0]&&pos<=zs[1]){at++;sfx.zap();good(3);buddy('happy',F[at-1]);$('#me').style.left=(4+at*92/(N-1))+'%';
+   if(at===N-1){if(won===null)won=true;document.removeEventListener('keydown',kd);setTimeout(()=>{stop();$('#jb').remove();$('#m').remove();finish(st.id,N-1,N-1+miss,won?'🏆 <b>You beat the unmyelinated axon!</b> Myelinated = faster + less energy.':'The red spark won this time — replay to beat it! Myelinated = faster + less energy.')},500)}
+   else zone()}
+  else{miss++;$('#m').classList.add('shake');setTimeout(()=>$('#m').classList.remove('shake'),400);oops('Wait for the GREEN box!')}}
+ const kd=e=>{if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();hit()}};
+ $('#jb').onclick=hit;document.addEventListener('keydown',kd);$('#back').addEventListener('click',()=>document.removeEventListener('keydown',kd))}
+
+// 4. Lounge (4 breaths)
+function lounge(st){let n=0;const L=['In… <b>medulla & pons</b> run your breathing','Out… <b>parasympathetic</b> slows your heart','In… <b>pneumotaxic centre</b> sets the rhythm','Out… CSF makes your brain feel just 0.18 kg'];
+ stage.innerHTML=head(st,'Relax with me 😌 Big circle = breathe in, small = out.')+
+ `<div class="breath" id="b">Breathe in</div><p class="cap" id="ln" style="text-align:center;font-size:17px">${L[0]}</p><div class="row" style="justify-content:center"><button class="ghost" id="sk">Skip</button></div>`;
+ bindBack();const b=$('#b');
+ function step(){if(n>=L.length){$('#sk')?.remove();finish(st.id,1,1,'That calm feeling = your <b>parasympathetic system</b>.');return}
+  const inh=n%2===0;b.textContent=inh?'Breathe in':'Breathe out';b.style.transitionDuration=(inh?4:5)+'s';b.style.transform=inh?'scale(1.3)':'scale(.8)';$('#ln').innerHTML=L[n];$('#bud').innerHTML=av(S.char,inh?'wow':'happy');tone(inh?262:196,1.2,'sine',.05);n++;loops.push(setTimeout(step,inh?4000:5000))}
+ loops.push(setTimeout(step,300));$('#sk').onclick=()=>{stop();n=L.length;step()}}
+
+// 5. Synapse (5 molecules)
+function syn(st){const NT=shuffle([['Acetylcholine','e','Excitatory → opens Na⁺. Broken by cholinesterase.'],['Nor-adrenaline','e','Excitatory (aka sympathetin).'],['Glutamate','e','Excitatory!'],['GABA','i','Inhibitory → opens Cl⁻.'],['Glycine','i','Inhibitory → opens Cl⁻.'],['Serotonin','i','Inhibitory in your module.'],['Dopamine','i','Inhibitory in your module.']]).slice(0,5);let i=0,ok=0;
+ stage.innerHTML=head(st,'Catch each molecule! Tap <span class="chip" style="background:var(--na)">EXCITE</span> or <span class="chip" style="background:var(--k)">INHIBIT</span>')+
+ `<svg viewBox="0 0 600 100" style="width:100%"><path d="M0,0 H600 V34 Q300,62 0,34Z" fill="#ff8a6e55"/>${[120,260,400,520].map(x=>`<circle cx="${x}" cy="24" r="13" fill="none" stroke="#ffd25a" stroke-width="3"/><circle cx="${x-4}" cy="22" r="3" fill="#ffd25a"/><circle cx="${x+5}" cy="27" r="3" fill="#ffd25a"/>`).join('')}<text x="300" y="72" fill="#c9b6e4" text-anchor="middle" font-size="14">synaptic cleft</text><path d="M0,100 V86 Q300,68 600,86 V100Z" fill="#a98bff55"/></svg>
+ <div id="mol"></div><div class="dock"><button class="e" data-t="e">⚡ EXCITE<small>opens Na⁺ · EPSP</small></button><button class="i" data-t="i">🛑 INHIBIT<small>opens Cl⁻ · IPSP</small></button></div>`;
+ bindBack();hint('.dock');
+ function show(){$('#mol').innerHTML=`<div class="mol">${NT[i][0]}</div><p style="text-align:center;color:var(--dim);margin:0">${i+1} / ${NT.length}</p>`}
+ stage.querySelectorAll('.dock button').forEach(b=>b.onclick=()=>{if(i>=NT.length)return;const r=b.dataset.t===NT[i][1];if(r){ok++;good(3);buddy('happy',NT[i][0]+': '+NT[i][2],2000)}else oops(NT[i][0]+' is '+NT[i][2]);i++;
+  if(i<NT.length)setTimeout(show,250);else{$('#mol').innerHTML='';stage.querySelector('.dock').remove();finish(st.id,ok,NT.length,'Excite: <b>"All Nice Girls"</b> (Ach, NA, Glutamate). Inhibit: <b>"GG Stop Dancing"</b> (GABA, Glycine, Serotonin, Dopamine).')}});
+ show()}
+
+// 6. Brain (5 clues)
+function brain(st){const C=shuffle([['pons','Pneumotaxic centre — controls breathing'],['cerebellum','Arbor vitae — the "tree of life"'],['hypo','Body temperature + hunger & thirst'],['cc','Bridge joining the two hemispheres'],['thal','Relay centre for sensory & motor signals'],['mid','Corpora quadrigemina — eye & ear reflexes'],['med','Vomiting, coughing & heartbeat reflexes'],['cer','Biggest part — memory & thinking']]).slice(0,5);
+ const NM={cer:'Cerebrum',cc:'Corpus callosum',thal:'Thalamus',hypo:'Hypothalamus',mid:'Midbrain',pons:'Pons',cerebellum:'Cerebellum',med:'Medulla'};let i=0,ok=0,miss=0;
+ stage.innerHTML=head(st,'Read the white card ⬇ then tap that part of the brain!')+
+ `<div class="card" id="cl"></div><div class="brain"><svg viewBox="0 0 400 300" role="img" aria-label="Side view of the human brain">
+  <path class="rg" data-r="cer" fill="#c86b9a" stroke="#fff6" stroke-width="2" d="M60,170 C40,90 120,30 210,35 C300,38 362,90 352,165 C346,195 320,200 300,196 L120,205 C90,205 65,195 60,170Z"/>
+  <g fill="none" stroke="#ffffff33" stroke-width="2" style="pointer-events:none"><path d="M90,110 q30,-20 50,0 M150,70 q30,-15 60,5 M240,60 q30,0 50,25 M300,110 q20,15 35,40 M80,150 q25,-10 45,5"/></g>
+  <path class="rg" data-r="cc" fill="none" stroke="#f2d0ff" stroke-width="14" stroke-linecap="round" style="pointer-events:stroke" d="M140,128 C180,100 250,100 290,130"/>
+  <ellipse class="rg" data-r="thal" cx="218" cy="150" rx="24" ry="14" fill="#7c5cff"/>
+  <ellipse class="rg" data-r="hypo" cx="186" cy="178" rx="15" ry="10" fill="#ff8a3d"/>
+  <ellipse class="rg" data-r="mid" cx="236" cy="192" rx="15" ry="12" fill="#3ec9d8"/>
+  <ellipse class="rg" data-r="pons" cx="244" cy="222" rx="19" ry="15" fill="#ffd25a"/>
+  <rect class="rg" data-r="med" x="234" y="234" width="20" height="46" rx="9" fill="#5be38a"/>
+  <ellipse class="rg" data-r="cerebellum" cx="304" cy="228" rx="44" ry="28" fill="#e7577d"/>
+  <g fill="none" stroke="#ffffff55" stroke-width="2" style="pointer-events:none"><path d="M270,228 q34,-14 68,0 M276,240 q28,-8 56,0 M300,214 v28"/></g>
+  <g id="lb"></g></svg></div>`;
+ bindBack();hint('.brain svg',-40);
+ const LP={cer:[150,80],cc:[214,104],thal:[218,154],hypo:[186,182],mid:[236,196],pons:[244,226],med:[244,292],cerebellum:[304,272]};
+ function show(){$('#cl').innerHTML=`<small style="font-size:14px;color:#6a4f8a">Clue ${i+1} / ${C.length}</small><br>${C[i][1]}`}
+ stage.querySelectorAll('.rg').forEach(r=>r.onclick=e=>{e.stopPropagation();if(i>=C.length)return;const id=r.dataset.r,want=C[i][0];
+  if(id===want){ok++;good(4);buddy('happy',`Yes — <b>${NM[id]}</b>!`);const[x,y]=LP[id];$('#lb').insertAdjacentHTML('beforeend',`<text class="lbl" x="${x}" y="${y}" text-anchor="middle" style="paint-order:stroke;stroke:#170a24;stroke-width:3px">${NM[id]}</text>`);i++;i<C.length?show():($('#cl').remove(),finish(st.id,ok,ok+miss,'<b>Midbrain + pons + medulla = brain stem.</b>'))}
+  else{miss++;oops(`That's the <b>${NM[id]}</b>. Try again!`)}});
+ show()}
+
+// 7. ANS (8 cards)
+function ans(st){const D=shuffle([['Pupils dilate','s'],['Pupils constrict','p'],['Heart races','s'],['Saliva flows','p'],['Bronchi open wide','s'],['Gut moves food (peristalsis)','p'],['Goose bumps','s'],['Bladder contracts','p'],['Sweating','s'],['Digestive juices flow','p']]).slice(0,8);let i=0,ok=0,t,left;
+ stage.innerHTML=head(st,'🐯 Tiger chasing? ← <b>Fight</b> · 🍛 After lunch? <b>Rest</b> → (5 sec each!)')+
+ `<div class="bar" style="max-width:520px;margin:auto"><i id="tb" style="width:100%"></i></div><div class="card" id="cd"></div><div class="ans2"><button class="s" data-a="s">← 🐯 Sympathetic</button><button class="p" data-a="p">Parasympathetic 🍛 →</button></div>`;
+ bindBack();hint('.ans2');
+ function show(){left=5000;$('#cd').textContent=D[i][0];$('#cd').style.animation='none';void $('#cd').offsetWidth;$('#cd').style.animation='';clearInterval(t);t=setInterval(()=>{left-=100;$('#tb').style.width=left/50+'%';if(left<=0)pick(null)},100);loops.push(t)}
+ function pick(a){clearInterval(t);if(i>=D.length)return;const r=a===D[i][1];if(r){ok++;good(3)}else oops(D[i][0]+' = '+(D[i][1]==='s'?'Sympathetic 🐯':'Parasympathetic 🍛'));i++;
+  if(i<D.length)show();else{document.removeEventListener('keydown',kd);stage.querySelector('.ans2').remove();$('#cd').remove();$('#tb').parentNode.remove();finish(st.id,ok,D.length,'<b>Tiger = sympathetic</b>: big pupils, fast heart, digestion on hold.')}}
+ const kd=e=>{if(e.key==='ArrowLeft')pick('s');if(e.key==='ArrowRight')pick('p')};document.addEventListener('keydown',kd);$('#back').addEventListener('click',()=>document.removeEventListener('keydown',kd));
+ stage.querySelectorAll('.ans2 button').forEach(b=>b.onclick=()=>pick(b.dataset.a));show()}
+
+// 8. Boss (4 MCQs)
+function boss(st){const Q=shuffle([
+ ['The Na⁺–K⁺ pump moves…',['2 Na⁺ out, 3 K⁺ in','3 Na⁺ out, 2 K⁺ in','3 K⁺ out, 2 Na⁺ in','2 K⁺ out, 3 Na⁺ in'],1,'3 Na⁺ out, 2 K⁺ in, 1 ATP.'],
+ ['Voluntary motor function is in which lobe?',['Parietal','Frontal','Occipital','Temporal'],1,'Motor area = <b>frontal</b> lobe.'],
+ ['Which system raises heart rate AND stroke volume?',['Parasympathetic','Sympathetic','Somatic','Neither'],1,'Sympathetic → more cardiac output.'],
+ ['Somatic neural system sends impulses to…',['Skeletal muscles','Involuntary organs','Smooth muscles','All of these'],0,'Somatic = voluntary = skeletal muscles.'],
+ ['NOT a parasympathetic function?',['Inhibits peristalsis','Relaxes arrector pili','Stimulates saliva','Contracts bladder'],0,'Inhibiting peristalsis is <b>sympathetic</b>.'],
+ ['Electrical synapse transmission is…',['Slower than chemical','Faster than chemical','Common in our body','Uses neurotransmitters'],1,'Direct current flow → faster (but rare).']]).slice(0,4);
+ let i=0,ok=0;stage.innerHTML=head(st,'Final boss! 4 NEET questions. I believe in you 💪')+`<div class="bar"><i id="bb" style="width:0"></i></div><div id="q"></div>`;bindBack();
+ function nx(){$('#bb').style.width=i/Q.length*100+'%';if(i>=Q.length){finish(st.id,ok,Q.length,`Exam-style score: <b>${ok}/${Q.length}</b>`);return}const q=Q[i];mcq($('#q'),`Q${i+1}. ${q[0]}`,q[1],q[2],q[3],r=>{if(r)ok++;i++;nx()})}
+ nx()}
+
+// Final
+function final(){const avg=Math.round(STN.reduce((a,s)=>a+(S.scores[s.id]||0),0)/STN.length),nm=S.name||'Champion',B=CH[S.char].n;
+ const rank=avg>=90?'Saltatory Superstar':avg>=75?'Synapse Master':avg>=55?'Firing Neuron':'Charging Neuron';
+ stage.innerHTML=`<div style="display:grid;justify-items:center;text-align:center;gap:6px">${av(S.char,'happy',lvl(),150)}<div class="tag">${nm}'s Neuro Rank</div><h2 class="big">${rank}</h2><p class="f" style="font-size:24px">⚡ ${S.xp} XP · Lv ${lvl()} · ${avg}%</p><p style="color:var(--dim);margin:0">${B}: "That wasn't time pass — that was a full chapter revised!"</p></div>
+ <h3 style="font-size:22px;margin-top:16px">Your confidence map</h3><div class="res">${STN.map(s=>`<div><span>${s.name}</span><div class="bar"><i style="width:${S.scores[s.id]||0}%"></i></div><span>${S.scores[s.id]||0}%</span></div>`).join('')}</div>
+ <h3 style="font-size:22px">8 facts you just revised</h3><ul class="facts"><li>Pump: 3 Na⁺ out, 2 K⁺ in, 1 ATP</li><li>Resting potential ≈ −70 mV</li><li>Depolarisation = Na⁺ <b>influx</b></li><li>Repolarisation = K⁺ out</li><li>Saltatory: nodes of Ranvier, faster, less ATP</li><li>Excite: Ach, NA, glutamate · Inhibit: GABA, glycine…</li><li>Pons = pneumotaxic centre</li><li>Sympathetic = tiger mode</li></ul>
+ <div class="row" style="margin-top:14px"><button class="btn" id="rp">Replay weakest station</button><button class="ghost" id="rs">Play again</button><button class="ghost" id="mp">← Map</button></div>`;
+ sfx.win();const w=STN.slice().sort((a,b)=>(S.scores[a.id]||0)-(S.scores[b.id]||0))[0];
+ $('#rp').onclick=()=>go(w.id);$('#mp').onclick=hub;$('#rs').onclick=()=>{S.xp=0;S.done=[];S.scores={};S.at=-1;hud();choose()}}
+
+const start=d=>{if(d&&d.char)Object.assign(S,d);hud();S.char?hub():choose()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
